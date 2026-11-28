@@ -1195,7 +1195,7 @@ ShellRoot {
             // wobbles back on release (taller than wide, like a soap bubble)
             // The bubble swells and wobbles around the pill's centre; the notch pivots on its top edge instead,
             // so while it springs (even below 1.0 on release) it stays glued to the top of the screen.
-            readonly property real scaleOriginY: root.notch ? 0 : height / 2
+            readonly property real scaleOriginY: (root.notch || win.viewMode !== "idle") ? 0 : height / 2   // every open panel pivots on its top edge (never grows upwards); the idle pill keeps its centred bubble
             property real bx: touch.pressed ? 1.06 : pillHover.hovered ? 1.025 : 1.0
             property real by: touch.pressed ? 1.12 : pillHover.hovered ? 1.04 : 1.0
             // bubble: quick spring with a short, damped rebound (between the original 0.18 and the too-soft 0.55)
