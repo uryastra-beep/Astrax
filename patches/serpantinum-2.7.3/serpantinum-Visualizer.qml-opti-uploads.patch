@@ -1,0 +1,58 @@
+--- a/src/quickshell/reusables/media/Visualizer.qml
++++ b/src/quickshell/reusables/media/Visualizer.qml
+@@ -177,16 +177,37 @@
+         );
+     }
+ 
++    // opti: only upload the matrix whose 16 values changed since the last upload (same uniform).
++    function _matrixDirty(v, o) {
++        let sent = root._scratch.sent;
++        if (!sent) { sent = new Array(128); root._scratch.sent = sent; }
++        let dirty = false;
++        for (let k = o; k < o + 16; k++) {
++            let x = v[k] || 0.0;
++            if (sent[k] !== x) { sent[k] = x; dirty = true; }
++        }
++        return dirty;
++    }
++
+     function uploadLevels(v) {
+         let matrices = Math.ceil(v.length / 16);
+-        if (matrices > 0) effect.levels0 = packMatrix(v, 0);
+-        if (matrices > 1) effect.levels1 = packMatrix(v, 16);
+-        if (matrices > 2) effect.levels2 = packMatrix(v, 32);
+-        if (matrices > 3) effect.levels3 = packMatrix(v, 48);
+-        if (matrices > 4) effect.levels4 = packMatrix(v, 64);
+-        if (matrices > 5) effect.levels5 = packMatrix(v, 80);
+-        if (matrices > 6) effect.levels6 = packMatrix(v, 96);
+-        if (matrices > 7) effect.levels7 = packMatrix(v, 112);
++        if (matrices > 0 && _matrixDirty(v, 0)) effect.levels0 = packMatrix(v, 0);
++        if (matrices > 1 && _matrixDirty(v, 16)) effect.levels1 = packMatrix(v, 16);
++        if (matrices > 2 && _matrixDirty(v, 32)) effect.levels2 = packMatrix(v, 32);
++        if (matrices > 3 && _matrixDirty(v, 48)) effect.levels3 = packMatrix(v, 48);
++        if (matrices > 4 && _matrixDirty(v, 64)) effect.levels4 = packMatrix(v, 64);
++        if (matrices > 5 && _matrixDirty(v, 80)) effect.levels5 = packMatrix(v, 80);
++        if (matrices > 6 && _matrixDirty(v, 96)) effect.levels6 = packMatrix(v, 96);
++        if (matrices > 7 && _matrixDirty(v, 112)) effect.levels7 = packMatrix(v, 112);
++    }
++
++    // opti: currentLevels (per-frame copy) is only read by the Christmas decoration; it is published
++    // only with Festive.decorations, and when it is switched on it syncs with the last frame.
++    Connections {
++        target: Festive
++        function onDecorationsChanged() {
++            if (Festive.decorations && root._scratch.last) root.currentLevels = root._scratch.last.slice();
++        }
+     }
+ 
+     Component.onCompleted: {
+@@ -226,7 +247,8 @@
+                 sum += c;
+             }
+ 
+-            root.currentLevels = cur.slice();
++            root._scratch.last = cur;
++            if (Festive.decorations) root.currentLevels = cur.slice();
+             root.energy = n > 0 ? sum / n : 0.0;
+             root.uploadLevels(cur);
+             if (!moving) root.settling = false;

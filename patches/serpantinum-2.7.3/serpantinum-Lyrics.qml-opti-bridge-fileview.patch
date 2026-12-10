@@ -1,0 +1,145 @@
+--- a/src/quickshell/singletons/audio/Lyrics.qml
++++ b/src/quickshell/singletons/audio/Lyrics.qml
+@@ -587,23 +587,38 @@
+         else syncOffset += (raw - syncOffset) * 0.3;
+     }
+ 
++    // opti: progress.json is read with FileView (inotify) instead of a bash+cat every 400 ms;
++    // the tick still runs every 400 ms with the same text the cat gave (spicy + "\n" + liner).
++    readonly property bool _progressPollActive: root.subscribers > 0 && root.isMediaActive
++    property string _spicyProgressText: ""
++    property string _linerProgressText: ""
++    FileView {
++        path: root._progressPollActive ? `${Quickshell.env("HOME")}/.cache/spicy-bridge/progress.json` : ""
++        watchChanges: true
++        printErrors: false
++        onPathChanged: root._spicyProgressText = ""
++        onFileChanged: reload()
++        onLoaded: root._spicyProgressText = text()
++        onLoadFailed: root._spicyProgressText = ""
++    }
++    FileView {
++        path: root._progressPollActive ? `${Quickshell.env("HOME")}/.cache/liner-bridge/progress.json` : ""
++        watchChanges: true
++        printErrors: false
++        onPathChanged: root._linerProgressText = ""
++        onFileChanged: reload()
++        onLoaded: root._linerProgressText = text()
++        onLoadFailed: root._linerProgressText = ""
++    }
++
+     Timer {
+         interval: 400
+         repeat: true
+-        running: root.subscribers > 0 && root.isMediaActive
+-        onTriggered: if (!progressReadProcess.running) progressReadProcess.running = true
+-    }
+-
+-    Process {
+-        id: progressReadProcess
+-        command: ["bash", "-c", 'cat "$HOME/.cache/spicy-bridge/progress.json" 2>/dev/null; echo; cat "$HOME/.cache/liner-bridge/progress.json" 2>/dev/null']
+-        running: false
+-        stdout: StdioCollector {
+-            onStreamFinished: {
+-                let obj = root.pickBridgeSample(this.text);
+-                if (!obj) { root.syncOffset = 0; return; }
+-                root.applyProgressSample(obj);
+-            }
++        running: root._progressPollActive
++        onTriggered: {
++            let obj = root.pickBridgeSample(root._spicyProgressText + "\n" + root._linerProgressText);
++            if (!obj) { root.syncOffset = 0; return; }
++            root.applyProgressSample(obj);
+         }
+     }
+ 
+@@ -1547,36 +1562,62 @@
+         preload: false
+     }
+ 
++    // opti: current.json is read with FileView (inotify) instead of bash+cat every 1.5 s, and each
++    // line is parsed once on load only for its key/player; the matching one is re-parsed
++    // fresh on the tick (same new object as before, without parsing 70 KB every 1.5 s).
++    readonly property bool _bridgePollActive: root.subscribers > 0 && root.isMediaActive && root.bridgeKey !== root.currentTrackKey
++    property string _spicyCurrentText: ""
++    property string _linerCurrentText: ""
++    property var _bridgeLines: []
++    function _indexBridgeLines() {
++        let out = [];
++        for (const raw of (root._spicyCurrentText + "\n" + root._linerCurrentText).split("\n")) {
++            try { let o = JSON.parse(raw); if (o) out.push({ raw: raw, key: o.key, liner: o.player === "liner" }); } catch (e) {}
++        }
++        root._bridgeLines = out;
++    }
++    FileView {
++        path: root._bridgePollActive ? `${Quickshell.env("HOME")}/.cache/spicy-bridge/current.json` : ""
++        watchChanges: true
++        printErrors: false
++        onPathChanged: { root._spicyCurrentText = ""; root._indexBridgeLines(); }
++        onFileChanged: reload()
++        onLoaded: { root._spicyCurrentText = text(); root._indexBridgeLines(); }
++        onLoadFailed: { root._spicyCurrentText = ""; root._indexBridgeLines(); }
++    }
++    FileView {
++        path: root._bridgePollActive ? `${Quickshell.env("HOME")}/.cache/liner-bridge/current.json` : ""
++        watchChanges: true
++        printErrors: false
++        onPathChanged: { root._linerCurrentText = ""; root._indexBridgeLines(); }
++        onFileChanged: reload()
++        onLoaded: { root._linerCurrentText = text(); root._indexBridgeLines(); }
++        onLoadFailed: { root._linerCurrentText = ""; root._indexBridgeLines(); }
++    }
++
+     Timer {
+         interval: 1500
+         repeat: true
+-        running: root.subscribers > 0 && root.isMediaActive && root.bridgeKey !== root.currentTrackKey
+-        onTriggered: if (!bridgeReadProcess.running) bridgeReadProcess.running = true
+-    }
+-
+-    Process {
+-        id: bridgeReadProcess
+-        command: ["bash", "-c", 'cat "$HOME/.cache/spicy-bridge/current.json" 2>/dev/null; echo; cat "$HOME/.cache/liner-bridge/current.json" 2>/dev/null']
+-        running: false
+-        stdout: StdioCollector {
+-            onStreamFinished: {
+-                let key = root.currentTrackKey;
+-                let obj = null;
+-                for (const raw of this.text.split("\n")) {
+-                    // spicy-bridge (Spotify) and liner-bridge keep their own files; an old one from the
+-                    // other player must not win just because the same song once played there
+-                    try { let o = JSON.parse(raw); if (o && o.key === key && ((o.player === "liner") === root.isLinerPlayer)) { obj = o; break; } } catch (e) {}
+-                }
+-                if (!obj) return;
+-                try {
+-                    if (!obj || obj.key !== key || key !== root.activeFetchKey) return;
+-                    if (!Array.isArray(obj.lyrics) || obj.lyrics.length === 0) return;
+-                    if (root.ytWordsKey === key && !root.hasWordTiming(obj.lyrics)) { root.bridgeKey = key; return; }
+-                    root.bridgeKey = key;
+-                    root.bridgeOriginHint = (obj.player === "liner") ? "liner" : "spotify";
+-                    root.applyLyrics(obj.lyrics, key, true, true);
+-                } catch(e) {}
+-            }
++        running: root._bridgePollActive
++        onTriggered: {
++            let key = root.currentTrackKey;
++            let obj = null;
++            let lines = root._bridgeLines;
++            for (let i = 0; i < lines.length; i++) {
++                // spicy-bridge (Spotify) and liner-bridge keep their own files; an old one from the
++                // other player must not win just because the same song once played there
++                let l = lines[i];
++                if (l.key === key && l.liner === root.isLinerPlayer) { try { obj = JSON.parse(l.raw); } catch (e) {} break; }
++            }
++            if (!obj) return;
++            try {
++                if (!obj || obj.key !== key || key !== root.activeFetchKey) return;
++                if (!Array.isArray(obj.lyrics) || obj.lyrics.length === 0) return;
++                if (root.ytWordsKey === key && !root.hasWordTiming(obj.lyrics)) { root.bridgeKey = key; return; }
++                root.bridgeKey = key;
++                root.bridgeOriginHint = (obj.player === "liner") ? "liner" : "spotify";
++                root.applyLyrics(obj.lyrics, key, true, true);
++            } catch(e) {}
+         }
+     }
+ 

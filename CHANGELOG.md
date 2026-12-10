@@ -13,6 +13,13 @@
   fixed EasyEffects sink.
 - **Perf.** `app-switcher-watchdog.sh` no longer runs `qs list --all` (~160 ms of CPU) every 10 s while the
   switcher is alive.
+  The oscilloscope no longer rewrites identical frames (idle ~0 CPU instead of ~20 %) and Gargantua caches its
+  16 s loop (~28 % -> ~0.6 % of a core), both byte-identical to before. The Dock's Trash probe is one `find`
+  instead of `sh`+`ls`+`head`.
+- **Serpantinum 2.7.3 perf patches** in `patches/serpantinum-2.7.3/` (lyrics bridge read through inotify
+  instead of ~190 `bash -c cat` per minute, fewer uniform uploads in the visualizer). Output unchanged.
+- **Dock.** The terminal widgets' windows (`astrax-oscope`, `astrax-gargantua`, `astrax-gengar`) no longer show up
+  in the Dock.
 
 ## 1.18.0
 
