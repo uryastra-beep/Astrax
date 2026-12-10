@@ -1,0 +1,26 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": { "type": "none" },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "38;2;150;80;230", "title": "38;2;200;150;255", "separator": "38;2;90;40;160", "output": "38;2;225;215;245" },
+    "key": { "width": 11 }
+  },
+  "modules": [
+    "title",
+    { "type": "custom", "format": "────────────────────", "outputColor": "38;2;90;40;160" },
+    { "type": "os",       "key": "OS" },
+    { "type": "host",     "key": "Host" },
+    { "type": "kernel",   "key": "Kernel" },
+    { "type": "uptime",   "key": "Uptime" },
+    { "type": "packages", "key": "Packages" },
+    { "type": "command", "key": "Shell", "text": "basename \"$SHELL\"" },   // el modulo shell detecta el proceso padre (este script), no la shell
+    { "type": "wm",       "key": "WM" },
+    { "type": "terminal", "key": "Terminal" },
+    { "type": "cpu",      "key": "CPU" },
+    { "type": "gpu",      "key": "GPU" },
+    { "type": "memory",   "key": "Memory" },
+    { "type": "disk",     "key": "Disk", "folders": "/" },
+    { "type": "battery",  "key": "Battery" }
+  ]
+}

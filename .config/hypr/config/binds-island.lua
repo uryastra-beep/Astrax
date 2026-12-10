@@ -15,6 +15,11 @@ for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
     })
 end
 
+-- Overview / control panel inside the island (same as the double right click).
+hl.bind("SUPER + G", hl.dsp.exec_cmd("qs -c astrax-island ipc call island toggleOverview"), {
+    description = "Dynamic Island: overview"
+})
+
 -- Translator (translate-shell, no AI) inside the island: select text anywhere, or type.
 hl.bind("SUPER + T", hl.dsp.exec_cmd("qs -c astrax-island ipc call island toggleTranslate"), {
     description = "Dynamic Island: translator"

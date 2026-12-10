@@ -19,3 +19,7 @@ apple-icons/
 iphone-notifications/
 ancs-linux
 *.AppImage
+# frames and 3D models are generated/supplied by the user, see terminal-widgets/README.md
+terminal-widgets/**/frames*/
+terminal-widgets/**/*.glb
+__pycache__/

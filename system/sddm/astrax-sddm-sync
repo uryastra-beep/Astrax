@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Copies the current wallpaper (the one the lock screen uses) into the "astrax" SDDM theme.
+# bg.png belongs to the user (the installer chowns it), no root needed.
+src="$HOME/.cache/serpantinum/wallpaper/current_wallpaper.png"
+dst="/usr/share/sddm/themes/astrax/bg.png"
+[ -r "$src" ] && [ -w "$dst" ] || exit 0
+cmp -s "$src" "$dst" || cp -f "$src" "$dst"

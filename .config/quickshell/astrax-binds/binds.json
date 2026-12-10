@@ -54,6 +54,12 @@
   "session": "Serpantinum"
  },
  {
+  "keys": "SUPER + G",
+  "desc": "Dynamic Island overview (control panel)",
+  "group": "Launchers and apps",
+  "session": "Serpantinum"
+ },
+ {
   "keys": "SUPER + .",
   "desc": "Emoji picker",
   "group": "Launchers and apps",

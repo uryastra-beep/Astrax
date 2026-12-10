@@ -305,6 +305,18 @@ A settings window for the Astrax parts (Dynamic Island, Emoji and Clipboard, Doc
 Wallpaper, Display, Liquid Glass, Blur motion). It lives in `~/.config/quickshell/astrax-settings/`,
 starts itself the first time and writes the same `~/.config/serpantinum/settings.json` as the rest.
 
+### Terminal widgets
+Three widgets in their own kitty windows: a waveform that reacts to the audio, the Interstellar black hole
+(Gargantua) as animated ASCII, and a rotating 3D mascot next to `fastfetch`. Gargantua is ray traced, nothing
+is downloaded. See [`terminal-widgets/README.md`](terminal-widgets/README.md) (the mascot widget needs a model
+of your own).
+
+### SDDM login theme (optional)
+`system/sddm/astrax` is a login screen in the same style: your wallpaper, the iPhone-style clock with frosted
+glass digits and a Liquid Glass password pill. It is **not** installed by default and needs root:
+`pkexec bash system/sddm/install-sddm.sh "$USER"` (it keeps your previous theme config as a backup and prints how
+to revert). `system/sddm/astrax-sddm-sync` copies the current wallpaper into the theme.
+
 ### Reactive cursor
 
 A patched [hypr-dynamic-cursors](https://github.com/virtcode/hypr-dynamic-cursors) (BSD-3-Clause,

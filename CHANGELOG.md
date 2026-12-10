@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.19.0
+
+- **Terminal widgets.** Waveform oscilloscope, the Interstellar black hole (Gargantua) as animated ASCII (ray
+  traced, nothing downloaded) and a rotating 3D mascot + `fastfetch` (bring your own model). They fit their
+  font size to the window. See `terminal-widgets/README.md`.
+- **SDDM login theme (optional).** `system/sddm/astrax`: wallpaper, iPhone-style clock and a Liquid Glass
+  password pill. Installed only on request (`system/sddm/install-sddm.sh`).
+- **Astrax settings group in the guide.** Dynamic Island and macOS Dock now live under one **Astrax** tab.
+- **`SUPER+G`** opens the island's overview (same as the double right click).
+- **Lava wallpaper audio.** The visualizer input is `source = auto` (follows the default output) instead of a
+  fixed EasyEffects sink.
+- **Perf.** `app-switcher-watchdog.sh` no longer runs `qs list --all` (~160 ms of CPU) every 10 s while the
+  switcher is alive.
+
 ## 1.18.0
 
 - **Liquid Glass, iOS 26 style.** A new shared shader family for the Dock, the Dynamic Island and the iPhone

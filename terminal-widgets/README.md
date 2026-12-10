@@ -1,0 +1,44 @@
+# Terminal widgets
+
+Three widgets that live in their own kitty windows (no bar, solid black, no rounded corners). They need
+`kitty`, `python3` with `numpy` and `Pillow` (Gengar) and, for the oscilloscope, `parec` (PipeWire/PulseAudio).
+
+| Widget | Run | What it is |
+|---|---|---|
+| Oscilloscope | `terminal-widgets/run-oscope.sh --source monitor` | Braille waveform that reacts to what the system plays. `--source` omitted = synthetic demo. |
+| Gargantua | `terminal-widgets/gargantua/run-gargantua.sh` | The Interstellar black hole as animated ASCII. It is ray traced (Schwarzschild null geodesics, thin disk, photon ring, lensed stars), nothing is downloaded. |
+| Rotating mascot + fastfetch | `terminal-widgets/gengar/run-gengar.sh` | A 3D model turning slowly as ASCII, with `fastfetch` (no logo) on the right. See below: you supply the model. |
+
+Gargantua and the mascot widget fit their font size to the window (`kitten @ set-font-size`, so kitty is
+started with `allow_remote_control=yes` by the run scripts; `--no-autofit` keeps a fixed size).
+
+## The mascot widget needs your own model
+
+Frames are not shipped (the 3D model of the original is third-party fan art). Render your own turntable
+with Blender (headless) from any `.glb`, then run the widget:
+
+```bash
+blender --factory-startup -b -P terminal-widgets/gengar/render_frames.py -- \
+    --glb /path/to/model.glb --out terminal-widgets/gengar/frames-ascii \
+    --frames 120 --res 256 --samples 16 --start 32 --look ascii
+terminal-widgets/gengar/run-gengar.sh
+```
+
+If you reuse a model from Sketchfab or similar, keep its license and credit the author.
+
+## Placing them (Hyprland, Lua config)
+
+A window rule keeps each one where you want it. Example for a laptop panel called `eDP-1`
+(adjust `move` and `size`; each class is `astrax-oscope`, `astrax-gargantua`, `astrax-gengar`):
+
+```lua
+hl.window_rule({ match = { class = "^(astrax-gargantua)$" }, float = true, monitor = "eDP-1",
+    move = { "0", "0" }, size = { 763, 456 }, decorate = false, rounding = 0,
+    opacity = "1.0 override 1.0 override" })
+```
+
+To start them at login, add to `autostart.lua`, e.g.:
+
+```lua
+hl.exec_cmd([[sh -c 'sleep 6; pgrep -f "[k]itty --class astrax-oscope" >/dev/null || setsid -f "$HOME/Astrax/terminal-widgets/run-oscope.sh" --source monitor']])
+```
