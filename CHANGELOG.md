@@ -18,6 +18,9 @@
   instead of `sh`+`ls`+`head`.
 - **Serpantinum 2.7.3 perf patches** in `patches/serpantinum-2.7.3/` (lyrics bridge read through inotify
   instead of ~190 `bash -c cat` per minute, fewer uniform uploads in the visualizer). Output unchanged.
+- **Lyrics in the Gargantua widget.** When the song has synced lyrics (word-by-word or syllable-by-syllable) the
+  widget shows the word being sung, big, instead of the black hole, and the black hole returns when there are none.
+  Read-only (needs the optional iPhone/island pack's `island-lyrics.py`).
 - **Dock.** The terminal widgets' windows (`astrax-oscope`, `astrax-gargantua`, `astrax-gengar`) no longer show up
   in the Dock.
 

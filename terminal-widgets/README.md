@@ -9,6 +9,14 @@ Three widgets that live in their own kitty windows (no bar, solid black, no roun
 | Gargantua | `terminal-widgets/gargantua/run-gargantua.sh` | The Interstellar black hole as animated ASCII. It is ray traced (Schwarzschild null geodesics, thin disk, photon ring, lensed stars), nothing is downloaded. |
 | Rotating mascot + fastfetch | `terminal-widgets/gengar/run-gengar.sh` | A 3D model turning slowly as ASCII, with `fastfetch` (no logo) on the right. See below: you supply the model. |
 
+**Lyrics in Gargantua.** When the playing song has synced lyrics the widget shows only the word being sung, big, in
+the disk's colours, and the black hole comes back when there are none (or the player is paused for over 6 s). With
+word-by-word lyrics the word appears as it is sung; with syllable-by-syllable lyrics (Liner) it builds up
+(`Ho` -> `Hola`); line-synced lyrics get an estimated word split. It is read-only like the island's lyrics list:
+the player comes from MPRIS over D-Bus (`python-dbus`) and the lines from the optional iPhone/island pack's
+`~/.local/lib/iphone-notifications/island-lyrics.py` (Serpantinum's lyrics cache, spicy/liner bridges). Without
+either it simply stays a black hole; `--no-lyrics` turns it off.
+
 Gargantua and the mascot widget fit their font size to the window (`kitten @ set-font-size`, so kitty is
 started with `allow_remote_control=yes` by the run scripts; `--no-autofit` keeps a fixed size).
 
