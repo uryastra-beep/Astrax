@@ -16,6 +16,14 @@ ShellRoot {
         ? ((settings.theme && settings.theme.colors && settings.theme.colors.mauve) || "#9566ff")
         : (cfg.iconTintColor || "#9566ff")
     readonly property bool enabled: cfg.enabled === true
+    // Infinite Canvas on (flag file ~/.config/astrax/canvas.enabled): the Dock stays hidden until the mouse reaches the edge
+    property bool canvasOn: false
+    Process {
+        id: canvasProbe
+        command: ["sh", "-c", "test -e \"$HOME/.config/astrax/canvas.enabled\" && echo 1 || echo 0"]
+        stdout: StdioCollector { onStreamFinished: dock.canvasOn = this.text.trim() === "1" }
+    }
+    Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!canvasProbe.running) canvasProbe.running = true }
     readonly property var monitors: !enabled ? [] : cfg.allScreens === true ? Quickshell.screens : [Quickshell.screens[0]]
     // While a drag-reorder is being saved, show the new order at once instead of waiting for settings.json
     property var pinsOverride: null
@@ -251,7 +259,7 @@ ShellRoot {
             }
             // empty screen excluded in Settings ("show on the desktop" only on another screen): the Dock hides there
             readonly property bool hiddenOnEmptyDesktop: dock.cfg.showInDesktop === true && !desktopScreenOk && desktopEmpty
-            readonly property bool autoHide: hiddenOnEmptyDesktop || (configuredAutoHide && windowCovers)
+            readonly property bool autoHide: dock.canvasOn || hiddenOnEmptyDesktop || (configuredAutoHide && windowCovers)
             // show the Dock now and keep it for `ms` milliseconds (used by the genie when minimizing)
             property double holdUntil: 0
             property bool pendingReveal: false
@@ -294,8 +302,8 @@ ShellRoot {
                     anchors.bottom: true; anchors.left: true; anchors.right: true
                     implicitHeight: Math.ceil(baseIcon*1.7 + 240)
                     color: "transparent"
-                    exclusionMode: dock.cfg.reserveSpace === true && !configuredAutoHide ? ExclusionMode.Normal : ExclusionMode.Ignore
-                    exclusiveZone: dock.cfg.reserveSpace === true && !configuredAutoHide ? baseIcon+34 : 0
+                    exclusionMode: dock.cfg.reserveSpace === true && !configuredAutoHide && !dock.canvasOn ? ExclusionMode.Normal : ExclusionMode.Ignore
+                    exclusiveZone: dock.cfg.reserveSpace === true && !configuredAutoHide && !dock.canvasOn ? baseIcon+34 : 0
                     WlrLayershell.namespace: "astrax-macos-dock"
                     WlrLayershell.layer: WlrLayer.Overlay
                     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None

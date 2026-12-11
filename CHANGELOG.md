@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.19.4
+
+- SUPER+arrows no longer jump to the other screen: each screen is its own canvas, so with nothing further in that direction the arrow wraps round on the same screen (tiled workspaces keep focus on the screen too).
+- The Dock stays hidden (autohide) while the Infinite Canvas is on, until the mouse reaches the edge.
+- Astrax Store (`astrax-store`): app store in QML for pacman, Flathub and AUR, with an Astrax skin and an iShell skin.
+- Astrax Wallpapers (`astrax-wallpapers`): gallery of wallpapers from Wallhaven, Bing, NASA APOD and Wikimedia Commons, AI-filtered as far as a source allows (curated sources, word filter, Wallhaven only before Sept 2022), with advanced filters (color, size, ratio, favorites, format). Saves to the wallpaper folder; nothing is applied automatically.
+
 ## 1.19.3
 
 - `t-widgets watch` also pauses a combo that is on another workspace or hidden behind an app window (so the HDMI combo stops while you are elsewhere), and moves widgets back when Hyprland squeezes them out of place (`watch nofix` turns that off).

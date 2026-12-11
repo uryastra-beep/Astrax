@@ -1,0 +1,8 @@
+singleton Theme 1.0 Theme.qml
+Icon 1.0 Icon.qml
+AppIcon 1.0 AppIcon.qml
+GetButton 1.0 GetButton.qml
+Skeleton 1.0 Skeleton.qml
+SideItem 1.0 SideItem.qml
+AppRow 1.0 AppRow.qml
+Tile 1.0 Tile.qml

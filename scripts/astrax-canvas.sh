@@ -142,8 +142,8 @@ PY
 # Astrax tweak on the installed copy of navigate_windows.py (restored from the audited source first):
 #  * windows of a terminal-widget group (terminal-widgets/groups.json: tw1 = oscilloscope + Gengar +
 #    Gargantua, ...) count as ONE window for SUPER+arrows, so the whole group is centred;
-#  * each screen has its own canvas: when there is no window further in that direction on this screen,
-#    the arrow hops to the neighbouring screen and centres what is there (instead of wrapping around).
+#  * each screen is its own canvas: SUPER+arrows never leave the screen you are on. With no window further in
+#    that direction the arrow wraps round to the other end of the same screen (tiled: focus stays on the screen).
 patch_nav() {
     [ -f "$SRC/scripts/navigate_windows.py" ] && install -m 0755 "$SRC/scripts/navigate_windows.py" "$ROOT/scripts/"
     python3 - "$ROOT/scripts/navigate_windows.py" <<'PY'
@@ -237,53 +237,6 @@ def floating_on(ws_id):
     return [w for w in clients if w.get("workspace", {}).get("id") == ws_id and w.get("floating")]
 
 
-def arrive(mon):
-    \"\"\"Focus is now on `mon`: centre the window or group nearest to its centre (nothing to do on a tiled workspace).\"\"\"
-    ws_id = (mon.get("activeWorkspace") or {}).get("id")
-    fl = floating_on(ws_id)
-    c = monitor_center(mon["name"])
-    if not fl or not c:
-        return
-    units = build_units(fl)
-    closest = min(units, key=lambda w: ((get_window_center(w)[0] - c[0]) ** 2 + (get_window_center(w)[1] - c[1]) ** 2) ** 0.5
-                  + (1000 if is_protected(w) else 0))
-    pan_to_window(fl, units, closest["address"], c[0], c[1])
-
-
-def neighbour_monitor(cur, mons, direction):
-    cw, ch = logical_size(cur)
-    best = None
-    for m in mons:
-        if m["name"] == cur["name"]:
-            continue
-        w, h = logical_size(m)
-        if direction == "left" and m["x"] + w <= cur["x"] + 2:
-            d = cur["x"] - (m["x"] + w)
-        elif direction == "right" and m["x"] >= cur["x"] + cw - 2:
-            d = m["x"] - (cur["x"] + cw)
-        elif direction == "up" and m["y"] + h <= cur["y"] + 2:
-            d = cur["y"] - (m["y"] + h)
-        elif direction == "down" and m["y"] >= cur["y"] + ch - 2:
-            d = m["y"] - (cur["y"] + ch)
-        else:
-            continue
-        if best is None or d < best[0]:
-            best = (d, m)
-    return best[1] if best else None
-
-
-def hop(direction):
-    \"\"\"Each screen is its own canvas: go to the screen in that direction. True if there was one.\"\"\"
-    mons = hyprctl_json(["monitors"]) or []
-    cur = next((m for m in mons if m.get("focused")), None)
-    nb = neighbour_monitor(cur, mons, direction) if cur else None
-    if not nb:
-        return False
-    dispatch('hl.dsp.focus({ monitor = "%s" })' % nb["name"])
-    arrive(nb)
-    return True
-
-
 def in_direction(u, center, direction):
     ux, uy = get_window_center(u)
     return {"left": ux < center[0], "right": ux > center[0], "up": uy < center[1], "down": uy > center[1]}[direction]
@@ -307,12 +260,16 @@ def main():
         floating = [w for w in ws_clients if w.get("floating")]
 
         if not floating:
-            # tiled: Hyprland moves focus, across screens too; on arrival centre the canvas of that screen
+            # tiled: Hyprland moves focus across screens by itself; undo that, SUPER+arrows stay on this screen
             before = next((m for m in (hyprctl_json(["monitors"]) or []) if m.get("focused")), None)
+            win_before = hyprctl_json(["activewindow"])
             movefocus(direction)
             after = next((m for m in (hyprctl_json(["monitors"]) or []) if m.get("focused")), None)
             if before and after and before["name"] != after["name"]:
-                arrive(after)
+                if win_before and win_before.get("address"):
+                    dispatch('hl.dsp.focus({ window = "address:%s" })' % win_before["address"])
+                else:
+                    dispatch('hl.dsp.focus({ monitor = "%s" })' % before["name"])
             return
 
         units = build_units(floating)
@@ -320,7 +277,6 @@ def main():
         focused = hyprctl_json(["activewindow"])
 
         if len(units) <= 1:
-            hop(direction)
             return
 
         near = [u for u in units
@@ -347,8 +303,8 @@ def main():
         target = find_target(units, get_window_bounds(cur), (center_x, center_y), direction)
         if target and in_direction(target, (center_x, center_y), direction):
             pan_to_window(floating, units, target["address"], center_x, center_y)
-        elif not hop(direction) and target:
-            pan_to_window(floating, units, target["address"], center_x, center_y)  # no screen there: wrap round
+        elif target:
+            pan_to_window(floating, units, target["address"], center_x, center_y)  # nothing further: wrap round on this screen
 
 
 """
