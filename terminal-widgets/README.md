@@ -6,7 +6,7 @@ Three widgets that live in their own kitty windows (no bar, solid black, no roun
 | Widget | Run | What it is |
 |---|---|---|
 | Oscilloscope | `terminal-widgets/run-oscope.sh --source monitor` | Braille waveform that reacts to what the system plays. `--source` omitted = synthetic demo. |
-| Gargantua | `terminal-widgets/gargantua/run-gargantua.sh` | The Interstellar black hole as animated ASCII. It is ray traced (Schwarzschild null geodesics, thin disk, photon ring, lensed stars), nothing is downloaded. |
+| Gargantua | `terminal-widgets/gargantua/run-gargantua.sh` | The Interstellar black hole as animated ASCII, in the same purples as the other widgets, with a `Now playing: title - artist 0:30 [---o   ] 1:10` row at the bottom while a player is running. It is ray traced (Schwarzschild null geodesics, thin disk, photon ring, lensed stars), nothing is downloaded. |
 | Rotating mascot + fastfetch | `terminal-widgets/gengar/run-gengar.sh` | A 3D model turning slowly as ASCII, with `fastfetch` (no logo) on the right. See below: you supply the model. |
 
 **Lyrics in Gargantua.** When the playing song has synced lyrics the widget shows only the word being sung, big, in

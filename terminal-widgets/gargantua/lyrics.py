@@ -3,7 +3,7 @@
 Read-only, like the island's lyrics list: the MPRIS player is polled over D-Bus and the lines come from
 `~/.local/lib/iphone-notifications/island-lyrics.py` (spicy/liner bridges, user ratings, Serpantinum's lyrics cache).
 Nothing is fetched here. Without D-Bus / that helper the widget simply keeps showing the black hole."""
-import bisect, json, os, subprocess, threading, time
+import bisect, json, os, subprocess, threading, time, unicodedata
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -27,6 +27,29 @@ def font_path(text):
         except Exception:
             _FONTS[cjk] = ""
     return _FONTS[cjk]
+
+
+def tw(t):
+    """terminal width of a string (wide CJK = 2, combining marks = 0)"""
+    return sum(0 if unicodedata.combining(c) else 2 if unicodedata.east_asian_width(c) in ("W", "F") else 1 for c in t)
+
+
+def clip(t, n):
+    """t cut to at most n terminal columns, ending in an ellipsis when it was cut"""
+    if tw(t) <= n:
+        return t
+    out, w = "", 0
+    for c in t:
+        cwid = tw(c)
+        if w + cwid > n - 1:
+            break
+        out, w = out + c, w + cwid
+    return out + "…"
+
+
+def mmss(sec):
+    sec = max(0, int(sec))
+    return "%d:%02d" % (sec // 60, sec % 60)
 
 
 class Feed:
@@ -267,7 +290,9 @@ class Feed:
         if cw_ is None:
             return None
         full, shown, age = cw_
-        g = self._grid(full, shown, cols, rows, cellw)
+        bar = rows >= 8                                               # bottom: a blank row + the "now playing" row
+        wrows = rows - 2 if bar else rows
+        g = self._grid(full, shown, cols, wrows, cellw)
         pop = max(0.0, 1.0 - age / 0.28)                              # brighter for the first moments of each word
 
         def rgb(v):
@@ -277,7 +302,7 @@ class Feed:
             return tuple(min(255, int(x * v ** 0.6 * mul) // 8 * 8 + 4) for x in c)      # dimmer edges blend into the black
 
         buf = ["\x1b[?2026h"]
-        for y in range(rows):
+        for y in range(wrows):
             top, bot = g[2 * y], g[2 * y + 1]
             s = [f"\x1b[{y + 1};1H\x1b[2K"]
             if max(top.max(), bot.max()) < 0.08:
@@ -306,5 +331,44 @@ class Feed:
                     s.append("▄")
             s.append("\x1b[m")
             buf.append("".join(s))
+        if bar:
+            buf.append(f"\x1b[{rows - 1};1H\x1b[2K")
+            buf.append(self._bar(cols, rows, mul))
         buf.append("\x1b[?2026l")
         return "".join(buf)
+
+    def bar(self, cols, rows, mul=1.0):
+        """just the "now playing" row, for the black-hole view (same bytes the lyrics view draws on its last row)"""
+        return "\x1b[?2026h" + self._bar(cols, rows, mul) + "\x1b[?2026l"
+
+    def _bar(self, cols, row, mul):
+        """`Now playing: title - artist   0:30 [-------o          ] 1:10` on the last row, in the same purples"""
+        with self.lock:
+            p = self.player
+            show = bool(p and p.get("title") and (p["status"] == "Playing" or time.monotonic() - self.last_playing < 120))
+        if not show:
+            return f"\x1b[{row};1H\x1b[2K"
+        pos = self.position()
+        length = float(p.get("length") or 0)
+        if length > 0:
+            pos = min(pos, length)
+        name = p["title"] + (" - " + p["artist"] if p.get("artist") else "")
+        t0, t1 = mmss(pos), (mmss(length) if length > 0 else "--:--")
+        bw = max(12, min(36, cols // 3))
+        room = cols - 4 - (len(t0) + len(t1) + 5 + bw) - 2            # 2 columns of margin each side, 2 for the gap
+        label = "Now playing: "
+        if room < 8:                                                  # narrow window: drop the label, then shrink the bar
+            label = ""
+            bw = max(8, bw - (8 - room))
+            room = cols - 4 - (len(t0) + len(t1) + 5 + bw) - 2
+        name = clip(name, max(0, room - tw(label)))
+        gap = 2
+        pad = max(2, (cols - tw(label) - tw(name) - gap - (len(t0) + len(t1) + 5 + bw)) // 2)       # the whole line centred
+        k = int(round((bw - 1) * (pos / length))) if length > 0 else 0
+
+        def fg(c, v=1.0):
+            return "\x1b[38;2;%d;%d;%dm" % tuple(min(255, int(x * v * mul)) for x in c)
+
+        return (f"\x1b[{row};1H\x1b[2K" + " " * pad + fg(LO) + label + fg(HI) + name + " " * gap + fg(HI) + t0 + " "
+                + fg(LO, 0.7) + "[" + fg(LO) + "-" * k + fg(POP) + "o" + fg(LO, 0.45) + " " * (bw - 1 - k) + fg(LO, 0.7) + "] "
+                + fg(HI) + t1 + "\x1b[m")

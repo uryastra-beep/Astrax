@@ -18,6 +18,9 @@
   instead of `sh`+`ls`+`head`.
 - **Serpantinum 2.7.3 perf patches** in `patches/serpantinum-2.7.3/` (lyrics bridge read through inotify
   instead of ~190 `bash -c cat` per minute, fewer uniform uploads in the visualizer). Output unchanged.
+- **Gargantua matches the other widgets.** The black hole uses the oscilloscope's purple palette, and a
+  `Now playing: title - artist  0:30 [----o      ] 1:10` row (from MPRIS, read-only) shows under both the black hole
+  and the lyrics. The black hole is two rows shorter to leave room for it.
 - **Lyrics in the Gargantua widget.** When the song has synced lyrics (word-by-word or syllable-by-syllable) the
   widget shows the word being sung, big, in solid purple blocks, instead of the black hole, and the black hole returns when there are none.
   Read-only (needs the optional iPhone/island pack's `island-lyrics.py`).

@@ -63,7 +63,7 @@ def trace(cols, rows, cw, ch, ss=2, half_x=15.5, incl_deg=84.0):
     return dict(r=r_hit, psi=psi, k=kimg, cap=cap, b=b, d=d, shape=(Ny, Nx), ss=ss)
 
 
-PAL = np.array([[0, 0, 0], [70, 22, 4], [170, 70, 14], [255, 150, 55], [255, 215, 150], [255, 245, 225]], dtype=np.float32) / 255
+PAL = np.array([[0, 0, 0], [34, 12, 70], [78, 28, 150], [138, 62, 215], [190, 140, 240], [236, 222, 255]], dtype=np.float32) / 255   # the oscilloscope's purples
 PX = np.array([0, 0.12, 0.38, 0.65, 0.88, 1.2], dtype=np.float32)
 
 
@@ -97,5 +97,5 @@ def shade(g, t):
     hsh = (np.sin(cell * 12.9898) * 43758.5453) % 1.0
     star = (hsh > 0.9935) & ~hit & ~g["cap"]
     tw = 0.55 + 0.45 * np.sin(2 * np.pi * (t * (1 + (cell % 3)) + hsh * 9))
-    rgb = np.where(star[:, None], np.maximum(rgb, np.stack([0.75, 0.82, 1.0])[None] * (0.45 * tw)[:, None]), rgb)
+    rgb = np.where(star[:, None], np.maximum(rgb, np.stack([0.84, 0.76, 1.0])[None] * (0.45 * tw)[:, None]), rgb)
     return rgb.reshape(g["shape"] + (3,))
