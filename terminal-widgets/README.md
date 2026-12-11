@@ -10,7 +10,7 @@ Three widgets that live in their own kitty windows (no bar, solid black, no roun
 | Rotating mascot + fastfetch | `terminal-widgets/gengar/run-gengar.sh` | A 3D model turning slowly as ASCII, with `fastfetch` (no logo) on the right. See below: you supply the model. |
 
 **Lyrics in Gargantua.** When the playing song has synced lyrics the widget shows only the word being sung, big, in
-the disk's colours, and the black hole comes back when there are none (or the player is paused for over 6 s). With
+the oscilloscope's purple, drawn with solid block characters, and the black hole comes back when there are none (or the player is paused for over 6 s). With
 word-by-word lyrics the word appears as it is sung; with syllable-by-syllable lyrics (Liner) it builds up
 (`Ho` -> `Hola`); line-synced lyrics get an estimated word split. It is read-only like the island's lyrics list:
 the player comes from MPRIS over D-Bus (`python-dbus`) and the lines from the optional iPhone/island pack's

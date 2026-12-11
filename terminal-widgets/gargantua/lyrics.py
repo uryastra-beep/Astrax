@@ -9,8 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HELPER = os.path.expanduser("~/.local/lib/iphone-notifications/island-lyrics.py")
 MPRIS = "org.mpris.MediaPlayer2.Player"
-RAMP = " .:-=+*#%@"
-LO, HI, POP = (206, 96, 30), (255, 236, 205), (255, 252, 244)               # orange -> cream (the disk's colours), white on a new word
+LO, HI, POP = (138, 62, 215), (214, 176, 250), (244, 232, 255)               # the oscilloscope's purple ramp; whiter on a new word
 
 
 _FONTS = {}
@@ -18,6 +17,8 @@ _FONTS = {}
 
 def font_path(text):
     """a bold sans font that has the glyphs (CJK text gets a CJK font); looked up once with fontconfig"""
+    if text and all(c in "♪♫" for c in text) and os.path.exists("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"):
+        return "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"                 # the instrumental-gap note: most UI fonts lack it
     cjk = any(ord(c) >= 0x2E80 for c in text)
     if cjk not in _FONTS:
         try:
@@ -228,13 +229,15 @@ class Feed:
         return (w["full"], shown, max(0.0, pos - w["t0"]))
 
     def _grid(self, full, shown, cols, rows, cellw):
-        """intensity (rows x cols, 0..1) of `shown` drawn big at the place `full` would be centred"""
+        """intensity (2*rows x cols, 0..1) of `shown` drawn big at the place `full` would be centred.
+        Two square-ish "pixels" per terminal cell (upper and lower half block)."""
         key = (full, shown, cols, rows, round(cellw, 2))
         g = self.raster.get(key)
         if g is not None:
             return g
-        cw_, ch_ = 8, max(8, int(round(8 / max(cellw, 0.2))))        # nominal cell in pixels with the real aspect
-        W, H = cols * cw_, rows * ch_
+        pw = 8
+        ph = max(4, int(round(pw * 0.5 / max(cellw, 0.2))))           # a half cell is (ch/2) tall and cw wide
+        W, H = cols * pw, rows * 2 * ph
         fp = font_path(full)
         size = int(H * 0.6)
         font = ImageFont.truetype(fp, size) if fp else ImageFont.load_default()
@@ -250,39 +253,57 @@ class Feed:
         img = Image.new("L", (W, H), 0)
         ImageDraw.Draw(img).text((x0, y0), shown, fill=255, font=font)
         a = np.asarray(img, dtype=np.float32) / 255.0
-        g = a.reshape(rows, ch_, cols, cw_).mean((1, 3))
-        g = np.clip(g * 1.6, 0, 1)
+        g = a.reshape(rows * 2, ph, cols, pw).mean((1, 3))
+        g = np.clip(g * 1.35, 0, 1)
         if len(self.raster) > 200:
             self.raster.clear()
         self.raster[key] = g
         return g
 
     def render(self, cols, rows, mul=1.0, cellw=0.5):
-        """one frame: only the word being sung (or the syllables sung so far), drawn big. None = nothing to show"""
+        """one frame: only the word being sung (or the syllables sung so far), drawn big out of block characters.
+        None = nothing to show"""
         cw_ = self.current_word(self.position())
         if cw_ is None:
             return None
         full, shown, age = cw_
         g = self._grid(full, shown, cols, rows, cellw)
         pop = max(0.0, 1.0 - age / 0.28)                              # brighter for the first moments of each word
+
+        def rgb(v):
+            t = min(1.0, v * 1.1)
+            c = [LO[k] + (HI[k] - LO[k]) * t for k in range(3)]
+            c = [c[k] + (POP[k] - c[k]) * pop * 0.8 for k in range(3)]
+            return tuple(min(255, int(x * v ** 0.6 * mul) // 8 * 8 + 4) for x in c)      # dimmer edges blend into the black
+
         buf = ["\x1b[?2026h"]
         for y in range(rows):
-            s, last = [f"\x1b[{y + 1};1H\x1b[2K"], None
-            row = g[y]
-            if row.max() < 0.05:
+            top, bot = g[2 * y], g[2 * y + 1]
+            s = [f"\x1b[{y + 1};1H\x1b[2K"]
+            if max(top.max(), bot.max()) < 0.08:
                 buf.append("".join(s)); continue
+            last = None
             for x in range(cols):
-                v = row[x]
-                if v < 0.06:
-                    s.append(" "); continue
-                i = min(len(RAMP) - 1, int(v ** 0.8 * (len(RAMP) - 1) + 0.5))
-                t = min(1.0, v * 1.15)
-                col = [LO[c] + (HI[c] - LO[c]) * t for c in range(3)]
-                col = [col[c] + (POP[c] - col[c]) * pop * 0.8 for c in range(3)]
-                key = tuple(int(c * mul) // 8 * 8 + 4 for c in col)
-                if key != last:
-                    s.append("\x1b[38;2;%d;%d;%dm" % (min(key[0], 255), min(key[1], 255), min(key[2], 255))); last = key
-                s.append(RAMP[i])
+                vt, vb = top[x], bot[x]
+                ot, ob = vt >= 0.08, vb >= 0.08
+                if not ot and not ob:
+                    s.append("\x1b[m " if last else " "); last = None; continue
+                if ot and ob:
+                    ct, cb = rgb(vt), rgb(vb)
+                    key = (ct, cb)
+                    if key != last:
+                        s.append("\x1b[38;2;%d;%d;%d;48;2;%d;%d;%dm" % (ct + cb)); last = key
+                    s.append("█" if ct == cb else "▀")
+                elif ot:
+                    c = rgb(vt); key = (c, None)
+                    if key != last:
+                        s.append("\x1b[0;38;2;%d;%d;%dm" % c); last = key
+                    s.append("▀")
+                else:
+                    c = rgb(vb); key = (c, None)
+                    if key != last:
+                        s.append("\x1b[0;38;2;%d;%d;%dm" % c); last = key
+                    s.append("▄")
             s.append("\x1b[m")
             buf.append("".join(s))
         buf.append("\x1b[?2026l")
