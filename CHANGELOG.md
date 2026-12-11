@@ -1,13 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.19.1
 
 - `t-widgets watch`: pauses the terminal-widget combos that are out of view (tw1 while you are on tw2 and the other way round) and resumes them when you come back, so they do not both use the CPU.
 - Terminal widgets tw2: Gengar, lavat, cava and a second waveform in the same purples, as a combo below tw1 (`terminal-widgets/tw2/`, `t-widgets reset` starts and places it).
 - Terminal-widget groups (`terminal-widgets/groups.json`): with the Infinite Canvas on, `SUPER+arrows` treats a combo such as tw1 (oscilloscope + Gengar + Gargantua) as one window and centres the whole group. Each screen is its own canvas: when there is no window further in that direction, the arrow hops to the neighbouring screen and centres what is there (e.g. `SUPER+left` from the HDMI screen goes to the laptop screen and its widgets).
 - New `SUPER+C` > Astrax > **Windows** tab: choose the window style (Astrax macOS look or plain Hyprland), border colour and size, rounded corners, focused/unfocused opacity and title bar height, for all windows or for one app at a time; pick kitty to give the terminal a solid background (black, gray, purple, blue, green or the theme colour) instead of the transparent default. Nothing changes until you touch it; "Back to the Astrax look" clears everything. Also `astrax-windows` on the command line.
 - `t-widgets reset` puts the terminal widgets back in place after you move them (`t-widgets list` shows where each one is and where it belongs).
-
 - **Infinite Canvas (optional).** `SUPER+C` > Astrax > Infinite Canvas: zoom and pan for floating windows
   (Infinite Canvas for Hyprland by sarodscommits, MIT). Astrax does not bundle it: the tab (or
   `astrax-canvas install`) downloads the audited commit, checks it, builds its plugins against your
