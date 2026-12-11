@@ -24,7 +24,7 @@ ShellRoot {
         const groups = {};
         for (const tl of Hyprland.toplevels.values) {
             const cls = tl.wayland ? tl.wayland.appId || "" : "";
-            if (!cls || /^(widget-|widget4-|widget5-|astrax-(oscope|gengar|gargantua)$)/.test(cls)) continue;
+            if (!cls || /^(widget-|widget4-|widget5-|astrax-(oscope|gengar|gargantua|tw[0-9]+h?-[a-z]+)$)/.test(cls)) continue;
             const entry = DesktopEntries.heuristicLookup(cls);
             const key = entry ? entry.id : cls;
             if (!groups[key]) groups[key] = {id:key, name:entry ? entry.name : cls, icon:entry ? entry.icon : cls, entry:entry, windows:[], pinned:false};
@@ -227,7 +227,7 @@ ShellRoot {
                 const specialId = info.specialWorkspace ? info.specialWorkspace.id : 0;
                 return !Hyprland.toplevels.values.some(tl => {
                     const cls = tl.wayland ? tl.wayland.appId || "" : "";
-                    if (/^(widget-|widget4-|widget5-|astrax-(oscope|gengar|gargantua)$)/.test(cls) || !tl.workspace) return false;
+                    if (/^(widget-|widget4-|widget5-|astrax-(oscope|gengar|gargantua|tw[0-9]+h?-[a-z]+)$)/.test(cls) || !tl.workspace) return false;
                     return tl.workspace.id === workspaceId || (specialId !== 0 && tl.workspace.id === specialId);
                 });
             }
@@ -241,7 +241,7 @@ ShellRoot {
                 const mw = unit.modelData.width, mh = unit.modelData.height;
                 return Hyprland.toplevels.values.some(tl => {
                     const cls = tl.wayland ? tl.wayland.appId || "" : "";
-                    if (/^(widget-|widget4-|widget5-|astrax-(oscope|gengar|gargantua)$)/.test(cls) || !tl.workspace) return false;
+                    if (/^(widget-|widget4-|widget5-|astrax-(oscope|gengar|gargantua|tw[0-9]+h?-[a-z]+)$)/.test(cls) || !tl.workspace) return false;
                     if (!(tl.workspace.id === workspaceId || (specialId !== 0 && tl.workspace.id === specialId))) return false;
                     const o = tl.lastIpcObject || {};
                     if (!o.size) return false;
@@ -457,7 +457,7 @@ ShellRoot {
                             const specialId = info.specialWorkspace ? info.specialWorkspace.id : 0;
                             const list = Hyprland.toplevels.values.filter(tl => {
                                 const cls = tl.wayland ? tl.wayland.appId || "" : "";
-                                if (!tl.wayland || /^(widget-|widget4-|widget5-|astrax-(oscope|gengar|gargantua)$)/.test(cls) || !tl.workspace) return false;
+                                if (!tl.wayland || /^(widget-|widget4-|widget5-|astrax-(oscope|gengar|gargantua|tw[0-9]+h?-[a-z]+)$)/.test(cls) || !tl.workspace) return false;
                                 const o = tl.lastIpcObject || {};
                                 if (!o.size || !o.at || o.mapped === false || o.hidden === true) return false;
                                 return tl.workspace.id === wsId || (specialId !== 0 && tl.workspace.id === specialId);

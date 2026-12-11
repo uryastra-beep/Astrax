@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.2
+
+- `s-text "text"`: big scrolling banner in the terminal (`Hola ★ Hola ★ ...`), drawn smooth with a real bold font (Pillow; blocky fallback), right to left by default, fits any terminal size.
+- `t-widgets hdmi` / `t-widgets hdmi close`: the tw2 combo as a 2x2 grid for a 1920x1080 HDMI screen, started only on request.- The Dock no longer lists terminal widgets (`astrax-tw<N>-*`, so tw1, tw2, tw3...) nor counts them as windows covering the screen.
+
 ## 1.19.1
 
 - `t-widgets watch`: pauses the terminal-widget combos that are out of view (tw1 while you are on tw2 and the other way round) and resumes them when you come back, so they do not both use the CPU.

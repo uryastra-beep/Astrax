@@ -557,6 +557,7 @@ system icons; without the bridge the island still works, it just has no iPhone d
 | `astrax-canvas install\|build\|enable\|disable\|check\|uninstall` | the optional Infinite Canvas (`SUPER+C` > Astrax > Infinite Canvas); `build` after a Hyprland update |
 | `astrax-windows get\|set\|set-app\|set-kitty\|rm-app\|classes\|apply\|reset` | the window look, global and per app (`SUPER+C` > Astrax > Windows): style (Astrax macOS / classic Hyprland), border colour and size, rounded corners, opacity, title bar height, and the kitty terminal background |
 | `t-widgets reset\|list` | put the terminal widgets (oscilloscope, Gengar, Gargantua) back where their window rules place them, reset the canvas zoom to 100% and start any widget that is not running |
+| `s-text "text"` | big smooth text from a real bold font that scrolls right to left forever (`Hola ★ Hola ★ ...`), sized to the terminal height and following resizes; `--right` reverses it, `-f` font, `-s` speed, `-c` colour, `-m` separator, `--blocks` pixel font, `-w` own window |
 | `lava-wallpaper on\|off\|toggle\|status` | WORT, the lava wallpaper (normally driven by picking `lava-live.mp4` in `SUPER+W`) |
 | `astrax-update check\|run` | is there a newer Astrax release? / update to it |
 | `srp-update` | back up everything, then update Serpantinum (see the warning under Install) |

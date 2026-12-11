@@ -2,6 +2,7 @@
 # t-widgets: the terminal widgets on the laptop screen (oscilloscope, Gengar, Gargantua, ...).
 #   t-widgets reset   put every running terminal widget back where its window rule places it,
 #                     set the canvas zoom back to 100% and start the widgets that are not running
+#   t-widgets hdmi    open the tw2 combo on the HDMI screen (2x2 grid, not in autostart); `t-widgets hdmi close` closes it
 #   t-widgets list    show each widget: where it is now and where it belongs
 #   t-widgets watch   keep only the combo that is on screen running: the other groups (terminal-widgets/groups.json)
 #                     are paused (SIGSTOP) while the canvas is somewhere else and resumed when they come into view
@@ -14,7 +15,7 @@ RULES="$HOME/.config/hypr/config/windowrules.lua"
 TW="$HOME/Astrax/terminal-widgets"
 [ -d "$TW" ] || TW="$(cd "$(dirname "${BASH_SOURCE[0]}")/../terminal-widgets" 2>/dev/null && pwd)"
 
-exec python3 -I - "${1:-reset}" "$RULES" "$TW" <<'PY'
+exec python3 -I - "${1:-reset}" "$RULES" "$TW" "${2:-}" <<'PY'
 import atexit, json, os, re, signal, subprocess, sys, time
 
 cmd, rules, tw = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -27,7 +28,13 @@ LAUNCHERS = {
     "astrax-tw2-lavat":  [tw + "/tw2/run-lavat.sh"],
     "astrax-tw2-cava":   [tw + "/tw2/run-cava.sh"],
     "astrax-tw2-wave":   ["env", "ASTRAX_TW_CLASS=astrax-tw2-wave", tw + "/run-oscope.sh", "--source", "monitor"],
+    # tw2h: tw2 for the HDMI screen (opened only with `t-widgets hdmi`)
+    "astrax-tw2h-gengar": ["env", "ASTRAX_TW_CLASS=astrax-tw2h-gengar", tw + "/gengar/run-gengar.sh"],
+    "astrax-tw2h-lavat":  ["env", "ASTRAX_TW_CLASS=astrax-tw2h-lavat", tw + "/tw2/run-lavat.sh"],
+    "astrax-tw2h-cava":   ["env", "ASTRAX_TW_CLASS=astrax-tw2h-cava", tw + "/tw2/run-cava.sh"],
+    "astrax-tw2h-wave":   ["env", "ASTRAX_TW_CLASS=astrax-tw2h-wave", tw + "/run-oscope.sh", "--source", "monitor"],
 }
+OPTIONAL = "astrax-tw2h-"   # widgets that only start on request (t-widgets hdmi), never from reset
 
 def hc(*a):
     return subprocess.run(["hyprctl", *a], capture_output=True, text=True, timeout=6).stdout
@@ -204,8 +211,18 @@ if cmd == "list":
             print("%-18s %s   belongs at %s %d,%d %dx%d" % (k, now, mon, x, y, w, h))
     sys.exit(0)
 
-if cmd != "reset":
-    sys.exit("usage: t-widgets reset | list | watch | resume")
+hdmi_close = cmd == "hdmi" and len(sys.argv) > 4 and sys.argv[4] == "close"
+if hdmi_close:
+    for k in T:
+        if k.startswith(OPTIONAL):
+            for c in clients.get(k, []):
+                hc("dispatch", 'hl.dsp.window.close({ window = "address:%s" })' % c["address"])
+    print("tw2h closed")
+    sys.exit(0)
+if cmd not in ("reset", "hdmi"):
+    sys.exit("usage: t-widgets reset | hdmi [close] | list | watch | resume")
+# reset leaves the on-request widgets alone; hdmi handles only them
+T = {k: v for k, v in T.items() if k.startswith(OPTIONAL) == (cmd == "hdmi")}
 
 # zoom is per monitor: with the Infinite Canvas zoomed out on one screen its widgets look tiny there
 # and normal-sized on the other. Back to 100% first (does nothing without the canvas plugin).

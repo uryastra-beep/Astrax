@@ -1,4 +1,19 @@
 {
-  "tw1": ["astrax-oscope", "astrax-gengar", "astrax-gargantua"],
-  "tw2": ["astrax-tw2-gengar", "astrax-tw2-lavat", "astrax-tw2-cava", "astrax-tw2-wave"]
+  "tw1": [
+    "astrax-oscope",
+    "astrax-gengar",
+    "astrax-gargantua"
+  ],
+  "tw2": [
+    "astrax-tw2-gengar",
+    "astrax-tw2-lavat",
+    "astrax-tw2-cava",
+    "astrax-tw2-wave"
+  ],
+  "tw2h": [
+    "astrax-tw2h-gengar",
+    "astrax-tw2h-lavat",
+    "astrax-tw2h-cava",
+    "astrax-tw2h-wave"
+  ]
 }

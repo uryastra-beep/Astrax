@@ -79,3 +79,9 @@ never use CPU at the same time. If the watcher stops for any reason it resumes e
 does the same by hand. One instance only (a lock file). Start it from your autostart, e.g.
 `setsid -f ~/scripts/t-widgets.sh watch`.
 
+### tw2 on the HDMI screen (on request)
+
+`t-widgets hdmi` opens the same four widgets as a 2x2 grid of 960x540 cells that fills a 1920x1080 screen (classes
+`astrax-tw2h-*`, rules for monitor `HDMI-A-1`). It is never started by autostart or by `t-widgets reset`;
+`t-widgets hdmi close` closes it. Adjust the size/position in the `astrax-tw2h-*` window rules for another screen.
+

@@ -23,6 +23,7 @@ Look::cursor-style::reactive cursor style: normal | astrax | highcontrast
 Look::cursor-plugin::check or rebuild the cursor plugin after a Hyprland update
 Desktop::astrax-canvas::optional Infinite Canvas (zoom + pan): install | build | enable | disable | check | uninstall
 Desktop::t-widgets::terminal widgets on the laptop screen: reset (put them back in place) | list
+Desktop::s-text::big scrolling text in the terminal: s-text "Hola" (-s speed, -c colour, -w own window)
 Desktop::astrax-windows::window look, global and per app: get | set | set-app | rm-app | classes | apply | reset
 Look::lava-wallpaper::the lava-lamp wallpaper
 Look::sharp::sharp / transparent window toggle

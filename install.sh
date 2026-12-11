@@ -70,6 +70,7 @@ echo "pacman found."
 # below can include whatever already exists under those names)
 declare -A CMD_TARGETS=(
     [vm]=vm-ctl.sh
+    [s-text]=s-text.py
     [mode]=mode-ctl.sh
     [opti]=opti-ctl.sh
     [sharp]=sharp-transparent-ctl.sh
