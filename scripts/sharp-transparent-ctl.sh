@@ -23,6 +23,11 @@ mkdir -p "$(dirname "$STATE_FILE")"
 state() { [ -f "$STATE_FILE" ] && cat "$STATE_FILE" || echo off; }
 
 rounding_default() {
+    # the Windows tab (SUPER+C > Astrax > Windows) wins when it set a global rounding
+    local w r
+    w="${XDG_CONFIG_HOME:-$HOME/.config}/astrax/windows.lua"
+    r="$(sed -n 's/^    rounding = \([0-9][0-9]*\),.*/\1/p' "$w" 2>/dev/null | head -1)"
+    [ -n "$r" ] && { echo "$r"; return; }
     sed -n 's/.*rounding[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$DECOR" 2>/dev/null | head -1
 }
 

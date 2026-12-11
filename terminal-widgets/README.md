@@ -50,3 +50,32 @@ To start them at login, add to `autostart.lua`, e.g.:
 ```lua
 hl.exec_cmd([[sh -c 'sleep 6; pgrep -f "[k]itty --class astrax-oscope" >/dev/null || setsid -f "$HOME/Astrax/terminal-widgets/run-oscope.sh" --source monitor']])
 ```
+
+## Groups: a combo of widgets that moves like one window
+
+`terminal-widgets/groups.json` lists the combos: `{"tw1": ["astrax-oscope", "astrax-gengar", "astrax-gargantua"]}`. With the
+optional Infinite Canvas turned on, `SUPER+arrows` treats every group as ONE window: the canvas centres the whole box (all its
+members together) and the next arrow goes on to the neighbour, exactly as it does between normal windows. Add `tw2`,
+`tw3`... with the window classes of their widgets and give each one its own place on the canvas with window rules.
+
+## tw2: a second combo, below tw1
+
+| Where | Widget | Run |
+|---|---|---|
+| top left | rotating mascot + fastfetch (a second copy, class `astrax-tw2-gengar`) | `ASTRAX_TW_CLASS=astrax-tw2-gengar terminal-widgets/gengar/run-gengar.sh` |
+| top right | `lavat` lava lamp in the oscilloscope's purples | `terminal-widgets/tw2/run-lavat.sh` |
+| bottom left | `cava` spectrum bars, same purple stops (`tw2/cava.conf`) | `terminal-widgets/tw2/run-cava.sh` |
+| bottom right | the oscilloscope again (class `astrax-tw2-wave`) | `ASTRAX_TW_CLASS=astrax-tw2-wave terminal-widgets/run-oscope.sh --source monitor` |
+
+Needs `cava` and `lavat` installed. They sit below tw1 on the same screen (give each class a window rule like tw1's), and
+`t-widgets reset` starts the missing ones and puts them in place (windows placed off the screen need that second step,
+because Hyprland clamps a rule's `move` to the monitor). Every widget redraws all the time, so a whole combo costs CPU even when it is off-screen.
+
+### Only the combo you are looking at runs
+
+`t-widgets watch` checks about once a second which groups (`groups.json`) are inside the part of the screen you can see
+and pauses the others (SIGSTOP on the window and everything below it), then resumes them when you pan back. That way tw1 and tw2
+never use CPU at the same time. If the watcher stops for any reason it resumes everything first, and `t-widgets resume`
+does the same by hand. One instance only (a lock file). Start it from your autostart, e.g.
+`setsid -f ~/scripts/t-widgets.sh watch`.
+

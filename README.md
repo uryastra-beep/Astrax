@@ -502,6 +502,32 @@ or close windows, auto-hide, one Dock per screen, optional Liquid Glass and Blur
 sits at the end: drop files on it to trash them (`gio trash`, recoverable) and right-click for
 **Empty Trash**. Its settings live in the `macDock` key of `settings.json`.
 
+### Infinite Canvas (optional)
+
+Zoom and pan for floating windows: scroll the desktop like a canvas, zoom the windows in and out
+(only the windows, the bar, Dock and widgets stay put), snap windows to each other and tile or float
+a whole workspace with `SUPER+D`. It is [Infinite Canvas for Hyprland](https://codeberg.org/sarodscommits/hyprland-infinite-canvas)
+by sarodscommits (MIT), which is **not** in this repo: `SUPER+C` > Astrax > Infinite Canvas (or
+`astrax-canvas install`) downloads the exact commit that was audited, checks it is the one expected,
+and compiles its plugins against your Hyprland headers (a few minutes; it needs `git`, `base-devel`,
+`python-evdev` and the Hyprland headers, and your user in the `input` group for the pan daemon).
+
+Turning it on (or off) applies at the next login; the plugins are never hot-loaded, and they only load
+when they were built against the installed Hyprland (after a Hyprland update the tab offers **Rebuild**).
+While it is on it replaces the previous infinite-desktop daemon and keeps its keys:
+
+| Keys | Action |
+|---|---|
+| `CTRL+SUPER+wheel`, `CTRL+SUPER+=` / `-` / `0` | zoom in / out / reset (`SUPER+wheel` still switches workspaces) |
+| hold `SUPER+ALT` and drag with the left button | pan the canvas (touchpad: one finger, pinch to zoom) |
+| `SUPER+D` | tile / float the workspace, positions and zoom come back |
+| `SUPER+arrows` | go to the next window |
+| `SUPER+SHIFT+arrows` or `SUPER+ALT+arrows` / `SUPER+CTRL+arrows` | move / resize |
+
+Windows are not forced to float and the extras (live reflow of tiled windows, drawing a terminal on the
+empty desktop) start off; they are switches in the same tab. Settings live in
+`~/.config/hypr/infinite-canvas.lua`. `astrax-canvas uninstall` removes everything it downloaded.
+
 ### Optional downloads: Apple-style icons and the iPhone bridge
 
 Two things are not in this repository on purpose; each is one command:
@@ -528,6 +554,9 @@ system icons; without the bridge the island still works, it just has no iPhone d
 | `mouse rotate\|tilt\|stretch\|none` | cursor movement animation (hypr-dynamic-cursors) |
 | `cursor-style normal\|astrax\|highcontrast` | reactive cursor style; `cursor-style anim <name> 0\|1` toggles an animation (also in `SUPER+C` > General) |
 | `cursor-plugin check\|build` | is the reactive cursor built for this Hyprland? / rebuild it (after every Hyprland update) |
+| `astrax-canvas install\|build\|enable\|disable\|check\|uninstall` | the optional Infinite Canvas (`SUPER+C` > Astrax > Infinite Canvas); `build` after a Hyprland update |
+| `astrax-windows get\|set\|set-app\|set-kitty\|rm-app\|classes\|apply\|reset` | the window look, global and per app (`SUPER+C` > Astrax > Windows): style (Astrax macOS / classic Hyprland), border colour and size, rounded corners, opacity, title bar height, and the kitty terminal background |
+| `t-widgets reset\|list` | put the terminal widgets (oscilloscope, Gengar, Gargantua) back where their window rules place them, reset the canvas zoom to 100% and start any widget that is not running |
 | `lava-wallpaper on\|off\|toggle\|status` | WORT, the lava wallpaper (normally driven by picking `lava-live.mp4` in `SUPER+W`) |
 | `astrax-update check\|run` | is there a newer Astrax release? / update to it |
 | `srp-update` | back up everything, then update Serpantinum (see the warning under Install) |
@@ -601,6 +630,7 @@ The full list lives in `~/.config/hypr/config/binds-serpantinum.lua` and `hyprla
 - [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics) by Spikerko, the base of Glass Lyrics (AGPL-3.0)
 - cava shaders by rezky_nightky and the cava project; Material You SDDM theme by Darkkal44 (MIT)
 - [@braccato/parsers](https://github.com/better-lyrics/braccato) (MIT) parses the lyric formats in `liner-bridge`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- [Infinite Canvas for Hyprland](https://codeberg.org/sarodscommits/hyprland-infinite-canvas) by sarodscommits (MIT), the optional canvas module (downloaded, not bundled)
 - [hypr-dynamic-cursors](https://github.com/virtcode/hypr-dynamic-cursors), [infinite-desktop-v2](https://github.com/lipeazul/infinite-desktop-v2), [sptlrx](https://github.com/raitonoberu/sptlrx), [lavat](https://github.com/AngelJumbo/lavat)
 
 ## License
