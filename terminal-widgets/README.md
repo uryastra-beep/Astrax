@@ -85,3 +85,10 @@ does the same by hand. One instance only (a lock file). Start it from your autos
 `astrax-tw2h-*`, rules for monitor `HDMI-A-1`). It is never started by autostart or by `t-widgets reset`;
 `t-widgets hdmi close` closes it. Adjust the size/position in the `astrax-tw2h-*` window rules for another screen.
 
+The watcher also pauses a combo when it is on another workspace than the one its screen shows, or when an app window
+above it hides it (a fullscreen window, or a floating one covering at least 85% of every widget), and resumes it as soon as
+you can see it again. It also puts a widget back when Hyprland squeezes it out of place: panning moves every widget by
+the same amount, so one whose offset differs from the others (or from the last good layout) is moved back after 3 ticks in a
+row. It never touches the focused window or the on-request `tw2h` widgets; start it as `t-widgets watch nofix` to turn the
+repair off.
+

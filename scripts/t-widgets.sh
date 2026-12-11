@@ -4,7 +4,7 @@
 #                     set the canvas zoom back to 100% and start the widgets that are not running
 #   t-widgets hdmi    open the tw2 combo on the HDMI screen (2x2 grid, not in autostart); `t-widgets hdmi close` closes it
 #   t-widgets list    show each widget: where it is now and where it belongs
-#   t-widgets watch   keep only the combo that is on screen running: the other groups (terminal-widgets/groups.json)
+#   t-widgets watch [nofix]  also puts a widget back when Hyprland squeezes it out of place (nofix: do not). Keep only the combo that is on screen running: the other groups (terminal-widgets/groups.json)
 #                     are paused (SIGSTOP) while the canvas is somewhere else and resumed when they come into view
 #   t-widgets resume  continue everything the watcher paused (it also does this by itself when it stops)
 # The place and size come from the astrax-* window rules in hypr/config/windowrules.lua, so a new
@@ -131,6 +131,86 @@ def visible_rect(mon, mons_by_name):
     return x, y, w, h, True
 
 
+def on_screen(b, mon, clients, cls_group):
+    """False when the group is on another workspace than the one the monitor shows, or when an app
+    window above it hides every one of its widgets (a fullscreen window, or a floating one over >=85% of each)."""
+    ws = (mon.get("activeWorkspace") or {}).get("id")
+    mine = [m for m in b["members"] if m[4] == ws]
+    if not mine:
+        return False
+    above = []
+    for c in clients:
+        if cls_group.get(c.get("class", "")) or not c.get("mapped", True) or c.get("hidden"):
+            continue
+        if c.get("workspace", {}).get("id") != ws:
+            continue
+        if (c.get("fullscreen") or 0) > 0:
+            return False
+        if c.get("floating"):
+            fh = c.get("focusHistoryID", -1)
+            above.append((c["at"][0], c["at"][1], c["size"][0], c["size"][1], 10 ** 6 if fh < 0 else fh))
+    for x, y, w, h, _, mfh in mine:
+        covered = False
+        for ax, ay, aw, ah, afh in above:
+            if afh >= mfh:
+                continue
+            ix = max(0, min(x + w, ax + aw) - max(x, ax)); iy = max(0, min(y + h, ay + ah) - max(y, ay))
+            if ix * iy >= 0.85 * w * h:
+                covered = True
+                break
+        if not covered:
+            return True
+    return False
+
+
+def fix_drift(cl, mons, T, state, last):
+    """Hyprland sometimes squeezes widgets that sit off-screen back inside their monitor. Panning moves every widget
+    by the same amount, so the offset of a widget from where its rule puts it must be the same for all of them on a
+    screen; a widget whose offset differs from the common one is put back (after 3 ticks in a row, never the focused one)."""
+    try:
+        active = json.loads(hc("activewindow")).get("address")
+    except Exception:
+        active = None
+    seen_now = set()
+    for mon in {v[0] for v in T.values()}:
+        if mon not in mons:
+            continue
+        ox, oy = mons[mon]["x"], mons[mon]["y"]
+        rows = []
+        for c in cl:
+            t = T.get(c.get("class", ""))
+            if t and t[0] == mon:
+                rows.append((c, (c["at"][0] - ox - t[1], c["at"][1] - oy - t[2]), t))
+        if len(rows) < 3:
+            continue
+        ds = [d for _, d, _ in rows]
+        if max(d[0] for d in ds) - min(d[0] for d in ds) <= 6 and max(d[1] for d in ds) - min(d[1] for d in ds) <= 6:
+            last[mon] = ds[0]         # everything agrees: remember this offset (it follows every pan)
+        tally = {}
+        for d in ds:
+            tally.setdefault((round(d[0] / 4), round(d[1] / 4)), []).append(d)
+        best = max(tally.values(), key=len)
+        if len(best) * 2 > len(rows):
+            dx, dy = best[0]          # most widgets agree
+        elif mon in last:
+            dx, dy = last[mon]        # no majority (a whole combo got squeezed): go back to the last good offset
+        else:
+            continue
+        for c, d, t in rows:
+            off = abs(d[0] - dx) > 6 or abs(d[1] - dy) > 6 or abs(c["size"][0] - t[3]) > 6 or abs(c["size"][1] - t[4]) > 6
+            if not off or c["address"] == active:
+                continue
+            a = c["address"]; seen_now.add(a)
+            state[a] = state.get(a, 0) + 1
+            if state[a] >= 3:
+                state.pop(a)
+                hc("dispatch", 'hl.dsp.window.resize({ window = "address:%s", x = %d, y = %d, relative = false })' % (a, t[3], t[4]))
+                hc("dispatch", 'hl.dsp.window.move({ window = "address:%s", x = %d, y = %d, relative = false })' % (a, ox + t[1] + dx, oy + t[2] + dy))
+    for a in list(state):
+        if a not in seen_now:
+            state.pop(a)
+
+
 def watch():
     import fcntl
     lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "t-widgets.watch.lock"), "w")
@@ -141,6 +221,10 @@ def watch():
     groups = group_classes()
     cls_group = {c: g for g, cl in groups.items() for c in cl}
     hidden_ticks = {}
+    drift = {}
+    last_ok = {}
+    fixing = len(sys.argv) < 5 or sys.argv[4] != "nofix"
+    Tt = {k: v for k, v in targets().items() if not k.startswith(OPTIONAL)} if fixing else {}
     paused = {}                       # group -> set of pids stopped
     signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
     atexit.register(resume_all)
@@ -153,12 +237,19 @@ def watch():
         except Exception:
             time.sleep(2)
             continue
+        if Tt:
+            try:
+                fix_drift(cl, mons, Tt, drift, last_ok)
+            except Exception:
+                pass
         boxes = {}
         for c in cl:
             g = cls_group.get(c.get("class", ""))
             if not g:
                 continue
-            b = boxes.setdefault(g, {"x0": 1e9, "y0": 1e9, "x1": -1e9, "y1": -1e9, "pids": set(), "mon": by_id.get(c["monitor"]), "area": 0})
+            b = boxes.setdefault(g, {"x0": 1e9, "y0": 1e9, "x1": -1e9, "y1": -1e9, "pids": set(), "mon": by_id.get(c["monitor"]), "area": 0, "members": []})
+            fh = c.get("focusHistoryID", -1)
+            b["members"].append((c["at"][0], c["at"][1], c["size"][0], c["size"][1], c["workspace"]["id"], 10 ** 6 if fh < 0 else fh))
             b["x0"] = min(b["x0"], c["at"][0]); b["y0"] = min(b["y0"], c["at"][1])
             b["x1"] = max(b["x1"], c["at"][0] + c["size"][0]); b["y1"] = max(b["y1"], c["at"][1] + c["size"][1])
             b["pids"].add(c["pid"])
@@ -172,6 +263,8 @@ def watch():
             if not known:
                 continue
             seen = b["x0"] < vx + vw and b["x1"] > vx and b["y0"] < vy + vh and b["y1"] > vy
+            if seen:
+                seen = on_screen(b, mons[b["mon"]], cl, cls_group)
             if seen:
                 hidden_ticks[g] = 0
                 if g in paused:

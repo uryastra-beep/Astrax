@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.3
+
+- `t-widgets watch` also pauses a combo that is on another workspace or hidden behind an app window (so the HDMI combo stops while you are elsewhere), and moves widgets back when Hyprland squeezes them out of place (`watch nofix` turns that off).
+
 ## 1.19.2
 
 - `s-text "text"`: big scrolling banner in the terminal (`Hola ★ Hola ★ ...`), drawn smooth with a real bold font (Pillow; blocky fallback), right to left by default, fits any terminal size.
