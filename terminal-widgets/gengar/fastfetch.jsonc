@@ -14,9 +14,9 @@
     { "type": "kernel",   "key": "Kernel" },
     { "type": "uptime",   "key": "Uptime" },
     { "type": "packages", "key": "Packages" },
-    { "type": "command", "key": "Shell", "text": "basename \"$SHELL\"" },   // el modulo shell detecta el proceso padre (este script), no la shell
+    { "type": "command", "key": "Shell", "text": "basename \"$(getent passwd \"$(id -un)\" | cut -d: -f7)\"" },   // the shell module would report the parent process (this script), not the login shell
     { "type": "wm",       "key": "WM" },
-    { "type": "terminal", "key": "Terminal" },
+    { "type": "command", "key": "Terminal", "text": "if [ -n \"$KITTY_WINDOW_ID\" ]; then kitty --version | cut -d' ' -f1,2; else echo \"${TERM_PROGRAM:-$TERM}\"; fi" },
     { "type": "cpu",      "key": "CPU" },
     { "type": "gpu",      "key": "GPU" },
     { "type": "memory",   "key": "Memory" },

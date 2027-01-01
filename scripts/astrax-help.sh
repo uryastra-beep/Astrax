@@ -28,9 +28,11 @@ Desktop::astrax-windows::window look, global and per app: get | set | set-app | 
 Look::lava-wallpaper::the lava-lamp wallpaper
 Look::sharp::sharp / transparent window toggle
 Performance::opti::lighter mode for slower hardware
+Performance::astrax-hyperdrive::game mode: on | off | toggle | auto on|off | status (also SUPER+C > Astrax > Hyperdrive)
 Performance::hz::refresh-rate tools (check, overclock test)
 Performance::vm::VM mode
 Desktop::workspace::workspace helper
+Desktop::slide::several TUIs in one terminal: slide lavat - cava - htop (4 at most)
 Desktop::widget, widget2..widget6::show / hide each widget set
 Desktop::show::show helper
 Desktop::intro, outro::boot and power-off animations

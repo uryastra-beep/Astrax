@@ -502,6 +502,15 @@ or close windows, auto-hide, one Dock per screen, optional Liquid Glass and Blur
 sits at the end: drop files on it to trash them (`gio trash`, recoverable) and right-click for
 **Empty Trash**. Its settings live in the `macDock` key of `settings.json`.
 
+### Astrax Hyperdrive
+
+Game mode, off until you ask for it: `SUPER+C` > Astrax > Hyperdrive. Turn it on by hand, or switch on
+**Automatic** to have it engage when Steam or Minecraft starts a game. While engaged it closes the Dock,
+turns off blur, shadows and animations and uses the performance power profile; everything comes back
+when you stop. With the `dmemcg-booster` package and a driver that reports video memory to cgroups, the
+game also gets first claim on video memory (experimental). Add other games by program name in
+`~/.config/astrax/hyperdrive.json`: `"games": ["mygame.exe"]`.
+
 ### Infinite Canvas (optional)
 
 Zoom and pan for floating windows: scroll the desktop like a canvas, zoom the windows in and out

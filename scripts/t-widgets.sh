@@ -20,10 +20,11 @@ import atexit, json, os, re, signal, subprocess, sys, time
 
 cmd, rules, tw = sys.argv[1], sys.argv[2], sys.argv[3]
 LAUNCHERS = {
-    "astrax-oscope":    [tw + "/run-oscope.sh", "--source", "monitor"],
+    "astrax-oscope":    [tw + "/run-tw1.sh"],   # the whole tw1 combo in one window
     "astrax-gengar":    [tw + "/gengar/run-gengar.sh"],
     "astrax-gargantua": [tw + "/gargantua/run-gargantua.sh"],
     # tw2: Gengar and the waveform are the same widgets under another window class
+    "astrax-tw2-combo": [tw + "/run-tw2.sh"],   # the whole tw2 combo in one window
     "astrax-tw2-gengar": ["env", "ASTRAX_TW_CLASS=astrax-tw2-gengar", tw + "/gengar/run-gengar.sh"],
     "astrax-tw2-lavat":  [tw + "/tw2/run-lavat.sh"],
     "astrax-tw2-cava":   [tw + "/tw2/run-cava.sh"],
@@ -92,8 +93,32 @@ def descendants(pids):
     return out
 
 
+def pipewire_client(pid):
+    """A stopped PipeWire client stalls the whole audio graph (no app can start a stream)."""
+    try:
+        with open("/proc/%d/maps" % pid) as f:
+            return "libpipewire" in f.read()
+    except OSError:
+        return False
+
+
+def comm(pid):
+    try:
+        return open("/proc/%d/comm" % pid).read().strip()
+    except OSError:
+        return ""
+
+
 def signal_all(pids, sig):
+    if sig == signal.SIGSTOP:
+        # never stop kitty: it is a Wayland client, and Hyprland can drop the connection of one that does not answer
+        # (the window closes). With everything inside it stopped it has nothing to draw anyway.
+        # tmux goes first: a running tmux server wakes up the panes that get stopped.
+        names = {p: comm(p) for p in pids}
+        pids = sorted((p for p in pids if names[p] not in ("kitty", "kitten")), key=lambda p: not names[p].startswith("tmux"))
     for pid in pids:
+        if sig == signal.SIGSTOP and pipewire_client(pid):
+            continue
         try:
             os.kill(pid, sig)
         except (ProcessLookupError, PermissionError):
@@ -181,7 +206,7 @@ def fix_drift(cl, mons, T, state, last):
             t = T.get(c.get("class", ""))
             if t and t[0] == mon:
                 rows.append((c, (c["at"][0] - ox - t[1], c["at"][1] - oy - t[2]), t))
-        if len(rows) < 3:
+        if len(rows) < 2:         # each combo can be a single window
             continue
         ds = [d for _, d, _ in rows]
         if max(d[0] for d in ds) - min(d[0] for d in ds) <= 6 and max(d[1] for d in ds) - min(d[1] for d in ds) <= 6:
@@ -345,6 +370,15 @@ for k, (mon, x, y, w, h) in T.items():
 
 time.sleep(5 if started else 0.7)   # let the move animation finish before checking
 mons, clients = state()
+if started:                         # Hyprland opens a window inside the screen: take the new ones to their real place
+    for k in started:
+        mon, x, y, w, h = T[k]
+        for c in clients.get(k, []):
+            a = c["address"]
+            hc("dispatch", 'hl.dsp.window.resize({ window = "address:%s", x = %d, y = %d, relative = false })' % (a, w, h))
+            hc("dispatch", 'hl.dsp.window.move({ window = "address:%s", x = %d, y = %d, relative = false })' % (a, mons[mon]["x"] + x, mons[mon]["y"] + y))
+    time.sleep(0.9)
+    mons, clients = state()
 bad = 0
 for k, (mon, x, y, w, h) in T.items():
     if mon not in mons:

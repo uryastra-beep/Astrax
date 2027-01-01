@@ -58,6 +58,20 @@ optional Infinite Canvas turned on, `SUPER+arrows` treats every group as ONE win
 members together) and the next arrow goes on to the neighbour, exactly as it does between normal windows. Add `tw2`,
 `tw3`... with the window classes of their widgets and give each one its own place on the canvas with window rules.
 
+## One window per combo
+
+`run-tw1.sh` and `run-tw2.sh` open a whole combo in a single kitty window, split by `slide` (tmux underneath): no seams,
+shadows or gaps between the widgets. Needs `tmux`.
+
+| Script | Panes | Window class |
+|---|---|---|
+| `terminal-widgets/run-tw1.sh` | Gargantua and the mascot on top, oscilloscope below | `astrax-oscope` |
+| `terminal-widgets/run-tw2.sh` | mascot and `lavat` on top, `cava` and oscilloscope below | `astrax-tw2-combo` |
+
+Give each class one window rule. `t-widgets reset` starts these two. `ASTRAX_TW_OPACITY` sets the background opacity
+(0.75 by default) and `ASTRAX_TW_FONT` the font size. The reason a combo window closed is logged in
+`~/.cache/astrax-tw-tw1.log` (or `-tw2.log`).
+
 ## tw2: a second combo, below tw1
 
 | Where | Widget | Run |

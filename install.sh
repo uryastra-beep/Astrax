@@ -89,7 +89,9 @@ declare -A CMD_TARGETS=(
     [astrax-icons]=astrax-icons.sh
     [astrax-canvas]=astrax-canvas.sh
     [astrax-windows]=astrax-windows.sh
+    [astrax-hyperdrive]=astrax-hyperdrive.py
     [t-widgets]=t-widgets.sh
+    [slide]=slide.sh
     [astrax-iphone]=astrax-iphone.sh
     [liner-bridge]=liner/liner-bridge
     [astrax-lyrics-rating]=astrax-lyrics-rating
@@ -147,7 +149,7 @@ sudo pacman -S --needed --noconfirm \
     jq socat grim slurp imagemagick ffmpeg util-linux xorg-xhost libnotify \
     wireplumber playerctl cava cmatrix wl-clipboard cliphist fuzzel \
     python python-pillow python-numpy python-gobject python-dbus python-evdev \
-    qt6-multimedia-ffmpeg qt6-shadertools nautilus gnome-calculator inotify-tools
+    qt6-multimedia-ffmpeg qt6-shadertools nautilus gnome-calculator inotify-tools tmux
 
 # powerlevel10k is in some repos (CachyOS, chaotic-aur) but not in Arch's:
 # take the repo package when there is one, the AUR one otherwise

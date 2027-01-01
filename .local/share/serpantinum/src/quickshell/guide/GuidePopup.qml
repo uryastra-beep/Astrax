@@ -545,7 +545,8 @@ Item {
                 { id: "AstraxIsland", key: "astrax_island", name: "Dynamic Island", icon: "󰟀", file: "IslandTab.qml" },
                 { id: "AstraxMacDock", key: "astrax_macdock", name: "macOS Dock", icon: "󰀻", file: "MacDockTab.qml" },
                 { id: "AstraxCanvas", key: "astrax_canvas", name: "Infinite Canvas", icon: "󰛤", file: "CanvasTab.qml" },
-                { id: "AstraxWindows", key: "astrax_windows", name: "Windows", icon: "󰖯", file: "WindowsTab.qml" }
+                { id: "AstraxWindows", key: "astrax_windows", name: "Windows", icon: "󰖯", file: "WindowsTab.qml" },
+                { id: "AstraxHyperdrive", key: "astrax_hyperdrive", name: "Hyperdrive", icon: "󰓅", file: "HyperdriveTab.qml" }
             ]
         },
         { id: "Screenshot", key: "screenshot", name: "Screenshot", icon: "󰹑", file: "screenshot/ScreenshotTab.qml" },

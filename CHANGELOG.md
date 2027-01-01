@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.0
+
+- **Astrax Hyperdrive**: a game mode in `SUPER+C` > Astrax > Hyperdrive (and `astrax-hyperdrive`). By hand or automatic (off by default): closes the Dock, turns off blur, shadows and animations, uses the performance power profile and, with `dmemcg-booster`, gives the game video memory first. Everything is restored afterwards.
+- Terminal widgets: each combo can now be one window (`run-tw1.sh`, `run-tw2.sh`), split with the new `slide` command (several TUIs in one terminal).
+- Terminal widgets have a see-through background (75% opacity, `ASTRAX_TW_OPACITY`).
+- `t-widgets` no longer freezes kitty or PipeWire clients when it pauses a combo, so widget windows stop closing and audio does not stall.
+- Fixed the shell and terminal rows of the Gengar widget's fastfetch.
+
 ## 1.19.4
 
 - SUPER+arrows no longer jump to the other screen: each screen is its own canvas, so with nothing further in that direction the arrow wraps round on the same screen (tiled workspaces keep focus on the screen too).
